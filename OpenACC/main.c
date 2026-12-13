@@ -159,13 +159,42 @@ int main(int argc, char** argv) {
     // Start measuring time
     struct timeval begin;
     gettimeofday(&begin, 0);
-
+    // Las línes siguientes fueron agregadas para reservar memoria en la GPU y copiar la información que necesitamos y que tenemos en la CPU
+    #pragma acc enter data copyin(num_neurons[0:num_layers])  //con esto copiamos el array numneurons (sus elementos) en la GPU , hay que subirlos a la GPU porque en training.c los bucles lo utilizan como límite
+    #pragma acc enter data copyin(lay[0:num_layers])  // con esta linea la GPU tiene los struct que contienen punteros a la CPU pero no los datos en si 
+    for (int i = 0; i < num_layers; i++) { // con este bucle, solucionamos lo anterior , ya que openacc enlaza el puntero del struct de la GPU con la copia del array que hacemos a continuación
+        #pragma acc enter data copyin(lay[i].actv[0:num_neurons[i]])
+        #pragma acc enter data copyin(lay[i].z[0:num_neurons[i]])
+        #pragma acc enter data copyin(lay[i].bias[0:num_neurons[i]])
+        #pragma acc enter data copyin(lay[i].dactv[0:num_neurons[i]])
+        #pragma acc enter data copyin(lay[i].dz[0:num_neurons[i]])
+        #pragma acc enter data copyin(lay[i].dbias[0:num_neurons[i]])
+        if (i < num_layers - 1) {
+           #pragma acc enter data copyin(lay[i].out_weights[0:num_neurons[i] * num_neurons[i + 1]])
+           #pragma acc enter data copyin(lay[i].dw[0:num_neurons[i] * num_neurons[i + 1]])
+        }
+    }
+    
     // Train
     train_neural_net();
 
     // Test
     test_nn();
-
+    //luego de llamar a esas dos funciones es necesario liberar la memoria de la GPU
+    for (int i = 0; i < num_layers; i++) {
+        #pragma acc exit data delete(lay[i].actv[0:num_neurons[i]])
+        #pragma acc exit data delete(lay[i].z[0:num_neurons[i]])
+        #pragma acc exit data delete(lay[i].bias[0:num_neurons[i]])
+        #pragma acc exit data delete(lay[i].dactv[0:num_neurons[i]])
+        #pragma acc exit data delete(lay[i].dz[0:num_neurons[i]])
+        #pragma acc exit data delete(lay[i].dbias[0:num_neurons[i]])
+        if (i < num_layers - 1) {
+            #pragma acc exit data delete(lay[i].out_weights[0:num_neurons[i] * num_neurons[i + 1]])
+            #pragma acc exit data delete(lay[i].dw[0:num_neurons[i] * num_neurons[i + 1]])
+        }
+    }
+    #pragma acc exit data delete(lay[0:num_layers])
+    #pragma acc exit data delete(num_neurons[0:num_layers])
     // Stop measuring time and calculate the elapsed time
     double elapsed = elapsedT(begin);
 

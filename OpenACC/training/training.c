@@ -40,8 +40,10 @@ void feed_input(int i) {
  **/
 void init_deltas() {
     for (int i = 0; i < num_layers - 1; i++) {
+        
         for (int j = 0; j < num_neurons[i]; j++) 
             lay[i].dbias[j] = 0.0;
+ 
         for (int j = 0; j < num_neurons[i + 1] * num_neurons[i]; j++) 
             lay[i].dw[j] = 0.0;
     }
@@ -69,9 +71,13 @@ void init_deltas() {
 void forward_prop() {
     for (int i = 1; i < num_layers; i++) {
         if (debug == 1) printf("Valors activació capa %d \n", i);
+        int j,k;
+        
         for (int j = 0; j < num_neurons[i]; j++) {
             lay[i].z[j] = lay[i].bias[j];
+           
             for (int k = 0; k < num_neurons[i - 1]; k++)
+        
                 lay[i].z[j] +=
                     ((lay[i - 1].out_weights[j * num_neurons[i - 1] + k]) *
                      (lay[i - 1].actv[k]));
@@ -84,6 +90,7 @@ void forward_prop() {
         if (debug == 1) printf("\n\n");
     }
 }
+
 
 /** 
  * @brief Calcula la funció de perdua per cada patró i l'acumulat fins el punt actual 
@@ -99,6 +106,7 @@ void forward_prop() {
 */
 float compute_loss(int i) {
     double tmpcost = 0, p;
+
 
     for (int j = 0; j < num_neurons[num_layers - 1]; j++) {
         p = lay[num_layers - 1].actv[j];
@@ -157,6 +165,11 @@ void back_prop(int p) {
         if ( i > 1 )
             for (int k = 0; k < num_neurons[i - 1]; k++)
                 lay[i - 1].dactv[k] = 0;
+        float dactv_2[num_neurons[i-1]];
+        for (int k=0;k<num_neurons[i-1];k++){
+            dactv_2[k]=0;
+        }
+        //float *dactv = lay[i-1].dactv;
 
         for (int j = 0; j < num_neurons[i]; j++) {
             lay[i].dz[j] = (lay[i].z[j] >= 0) ? lay[i].dactv[j] : 0;
@@ -166,11 +179,17 @@ void back_prop(int p) {
                     lay[i].dz[j] * lay[i - 1].actv[k];
 
                 if (i > 1)
-                    lay[i - 1].dactv[k] +=
+            
+                    dactv_2[k] +=
                         lay[i - 1].out_weights[j * num_neurons[i - 1] + k] *
                         lay[i].dz[j];
             }
             lay[i].dbias[j] += lay[i].dz[j];
+        }
+        if(i>1){
+            for (int k=0; k<num_neurons[i-1];k++){
+                lay[i-1].dactv[k]=dactv_2[k];
+            }
         }
     }
 }
@@ -184,12 +203,12 @@ void back_prop(int p) {
  */
 void update_weights(void) {
     for (int i = 0; i < num_layers - 1; i++) {
+    
         for (int j = 0; j < num_neurons[i + 1]; j++)
             for (int k = 0; k < num_neurons[i]; k++)  // Update Weights
                 lay[i].out_weights[j * num_neurons[i] + k] =
                     (lay[i].out_weights[j * num_neurons[i] + k]) -
                     (alpha * lay[i].dw[j * num_neurons[i] + k]);
-
         for (int j = 0; j < num_neurons[i]; j++)  // Update Bias
             lay[i].bias[j] = lay[i].bias[j] - (alpha * lay[i].dbias[j]);
     }

@@ -1,0 +1,37 @@
+main.c:
+common/common.c:
+configuration/config.c:
+layer/layer.c:
+randomizer/randomizer.c:
+initialize/initialize.c:
+training/training.c:
+"training/training.c", line 74: warning: variable "j" was declared but never referenced [declared_but_not_referenced]
+          int j,k;
+              ^
+
+Remark: individual warnings can be suppressed with "--diag_suppress <warning-name>"
+
+"training/training.c", line 74: warning: variable "k" was declared but never referenced [declared_but_not_referenced]
+          int j,k;
+                ^
+
+
+Training...
+Epoch 0 Loss: 0.363937
+Epoch 1 Loss: 0.335142
+Epoch 2 Loss: 0.216431
+Epoch 3 Loss: 0.197243
+Epoch 4 Loss: 0.181530
+Epoch 5 Loss: 0.135469
+Epoch 6 Loss: 0.119866
+Epoch 7 Loss: 0.110738
+Epoch 8 Loss: 0.110769
+Epoch 9 Loss: 0.112445
+
+Testing...
+
+Total encerts = 822 (/946) 
+
+
+Goodbye! (15.118743 sec)
+

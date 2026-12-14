@@ -1,0 +1,127 @@
+main.c:
+main:
+    165, Generating enter data copyin(num_neurons[:num_layers],lay[:num_layers])
+    172, Generating enter data copyin(lay->dz[:num_neurons->],lay->actv[:num_neurons->],lay->bias[:num_neurons->],lay->dbias[:num_neurons->],lay->dactv[:num_neurons->],lay->z[:num_neurons->])
+    175, Generating enter data copyin(lay->out_weights[:num_neurons->*num_neurons->],lay->dw[:num_neurons->*num_neurons->])
+    191, Generating exit data delete(lay->dz[:num_neurons->],lay->actv[:num_neurons->],lay->bias[:num_neurons->],lay->dbias[:num_neurons->],lay->dactv[:num_neurons->],lay->z[:num_neurons->])
+    194, Generating exit data delete(lay->dw[:num_neurons->*num_neurons->],lay->out_weights[:num_neurons->*num_neurons->])
+    199, Generating exit data delete(num_neurons[:num_layers],lay[:num_layers])
+common/common.c:
+configuration/config.c:
+layer/layer.c:
+randomizer/randomizer.c:
+initialize/initialize.c:
+training/training.c:
+forward_prop:
+     76, Generating update device(lay->actv[:num_neurons->])
+         Generating present(num_neurons[:num_layers],lay[:num_layers])
+     78, Generating implicit firstprivate(i,num_layers)
+         Generating NVIDIA GPU code
+         78, #pragma acc loop gang /* blockIdx.x */
+             Generating implicit private(sum)
+         83, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating reduction(+:sum)
+     92, Generating update self(lay->z[:num_neurons->])
+     95, Generating update self(lay->actv[:num_neurons->])
+update_weights:
+    219, Generating update device(lay->out_weights[:num_neurons->*num_neurons->])
+    222, Generating update device(lay->bias[:num_neurons->])
+
+Training...
+Epoch 0 Loss: 0.363917
+Epoch 1 Loss: 0.327861
+Epoch 2 Loss: 0.141603
+Epoch 3 Loss: 0.084565
+Epoch 4 Loss: 0.047398
+Epoch 5 Loss: 0.027536
+Epoch 6 Loss: 0.022803
+Epoch 7 Loss: 0.016357
+Epoch 8 Loss: 0.012404
+Epoch 9 Loss: 0.010621
+
+Testing...
+
+Total encerts = 929 (/946) 
+
+
+Goodbye! (7.555475 sec)
+
+Collecting data...
+Generating '/tmp/nsys-capmc-23/nsys-report-30fc.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/8] [0%                          ] report.nsys-rep[1/8] [0%                          ] report.nsys-rep[1/8] [1%                          ] report.nsys-rep[1/8] [2%                          ] report.nsys-rep[1/8] [5%                          ] report.nsys-rep[1/8] [6%                          ] report.nsys-rep[1/8] [7%                          ] report.nsys-rep[1/8] [8%                          ] report.nsys-rep[1/8] [9%                          ] report.nsys-rep[1/8] [10%                         ] report.nsys-rep[1/8] [11%                         ] report.nsys-rep[1/8] [12%                         ] report.nsys-rep[1/8] [13%                         ] report.nsys-rep[1/8] [14%                         ] report.nsys-rep[1/8] [=15%                        ] report.nsys-rep[1/8] [=16%                        ] report.nsys-rep[1/8] [=17%                        ] report.nsys-rep[1/8] [==18%                       ] report.nsys-rep[1/8] [==19%                       ] report.nsys-rep[1/8] [==20%                       ] report.nsys-rep[1/8] [===========51%              ] report.nsys-rep[1/8] [=======================96%  ] report.nsys-rep[1/8] [========================98% ] report.nsys-rep[1/8] [========================100%] report.nsys-rep[1/8] [========================100%] report.nsys-rep
+[2/8] [0%                          ] report.sqlite[2/8] [1%                          ] report.sqlite[2/8] [2%                          ] report.sqlite[2/8] [3%                          ] report.sqlite[2/8] [4%                          ] report.sqlite[2/8] [5%                          ] report.sqlite[2/8] [6%                          ] report.sqlite[2/8] [7%                          ] report.sqlite[2/8] [8%                          ] report.sqlite[2/8] [9%                          ] report.sqlite[2/8] [10%                         ] report.sqlite[2/8] [11%                         ] report.sqlite[2/8] [12%                         ] report.sqlite[2/8] [13%                         ] report.sqlite[2/8] [14%                         ] report.sqlite[2/8] [=15%                        ] report.sqlite[2/8] [=16%                        ] report.sqlite[2/8] [=17%                        ] report.sqlite[2/8] [==18%                       ] report.sqlite[2/8] [==19%                       ] report.sqlite[2/8] [==20%                       ] report.sqlite[2/8] [==21%                       ] report.sqlite[2/8] [===22%                      ] report.sqlite[2/8] [===23%                      ] report.sqlite[2/8] [===24%                      ] report.sqlite[2/8] [====25%                     ] report.sqlite[2/8] [====26%                     ] report.sqlite[2/8] [====27%                     ] report.sqlite[2/8] [====28%                     ] report.sqlite[2/8] [=====29%                    ] report.sqlite[2/8] [=====30%                    ] report.sqlite[2/8] [=====31%                    ] report.sqlite[2/8] [=====32%                    ] report.sqlite[2/8] [======33%                   ] report.sqlite[2/8] [======34%                   ] report.sqlite[2/8] [======35%                   ] report.sqlite[2/8] [=======36%                  ] report.sqlite[2/8] [=======37%                  ] report.sqlite[2/8] [=======38%                  ] report.sqlite[2/8] [=======39%                  ] report.sqlite[2/8] [========40%                 ] report.sqlite[2/8] [========41%                 ] report.sqlite[2/8] [========42%                 ] report.sqlite[2/8] [=========43%                ] report.sqlite[2/8] [=========44%                ] report.sqlite[2/8] [=========45%                ] report.sqlite[2/8] [=========46%                ] report.sqlite[2/8] [==========47%               ] report.sqlite[2/8] [==========48%               ] report.sqlite[2/8] [==========49%               ] report.sqlite[2/8] [===========50%              ] report.sqlite[2/8] [===========51%              ] report.sqlite[2/8] [===========52%              ] report.sqlite[2/8] [===========53%              ] report.sqlite[2/8] [============54%             ] report.sqlite[2/8] [============55%             ] report.sqlite[2/8] [============56%             ] report.sqlite[2/8] [============57%             ] report.sqlite[2/8] [=============58%            ] report.sqlite[2/8] [=============59%            ] report.sqlite[2/8] [=============60%            ] report.sqlite[2/8] [==============61%           ] report.sqlite[2/8] [==============62%           ] report.sqlite[2/8] [==============63%           ] report.sqlite[2/8] [==============64%           ] report.sqlite[2/8] [===============65%          ] report.sqlite[2/8] [===============66%          ] report.sqlite[2/8] [===============67%          ] report.sqlite[2/8] [================68%         ] report.sqlite[2/8] [================69%         ] report.sqlite[2/8] [================70%         ] report.sqlite[2/8] [================71%         ] report.sqlite[2/8] [=================72%        ] report.sqlite[2/8] [=================73%        ] report.sqlite[2/8] [=================74%        ] report.sqlite[2/8] [==================75%       ] report.sqlite[2/8] [==================76%       ] report.sqlite[2/8] [==================77%       ] report.sqlite[2/8] [==================78%       ] report.sqlite[2/8] [===================79%      ] report.sqlite[2/8] [===================80%      ] report.sqlite[2/8] [===================81%      ] report.sqlite[2/8] [===================82%      ] report.sqlite[2/8] [====================83%     ] report.sqlite[2/8] [====================84%     ] report.sqlite[2/8] [====================85%     ] report.sqlite[2/8] [=====================86%    ] report.sqlite[2/8] [=====================87%    ] report.sqlite[2/8] [=====================88%    ] report.sqlite[2/8] [=====================89%    ] report.sqlite[2/8] [======================90%   ] report.sqlite[2/8] [======================91%   ] report.sqlite[2/8] [======================92%   ] report.sqlite[2/8] [=======================93%  ] report.sqlite[2/8] [=======================94%  ] report.sqlite[2/8] [=======================95%  ] report.sqlite[2/8] [=======================96%  ] report.sqlite[2/8] [========================97% ] report.sqlite[2/8] [========================98% ] report.sqlite[2/8] [========================99% ] report.sqlite[2/8] [========================100%] report.sqlite[2/8] [========================100%] report.sqlite
+SKIPPED: /home/alumnos/capmc/capmc-23/MatCad2026/Codi-base-25-26/OpenACC/report.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)       Med (ns)      Min (ns)     Max (ns)    StdDev (ns)            Name         
+ --------  ---------------  ---------  -------------  -------------  -----------  -----------  ------------  ----------------------
+     50,0   14.668.731.305        157   93.431.409,0  100.129.269,0        1.436  111.403.924  25.880.819,0  poll                  
+     24,0    7.008.129.710         14  500.580.693,0  500.076.191,0  500.034.687  503.956.866   1.111.418,0  pthread_cond_timedwait
+     22,0    6.631.602.109         36  184.211.169,0  217.296.631,0      607.105  351.922.327  87.064.132,0  sem_wait              
+      2,0      764.601.599         41   18.648.819,0   25.847.504,0        1.214   34.998.505  13.124.861,0  pthread_mutex_lock    
+      0,0      169.126.672        712      237.537,0       12.257,0        1.090   22.729.325   1.210.536,0  ioctl                 
+      0,0        4.258.738         88       48.394,0        1.823,0        1.013    1.810.582     250.116,0  fopen                 
+      0,0        3.912.340         18      217.352,0        6.010,0        1.368    3.669.217     861.996,0  mmap                  
+      0,0        2.638.204         28       94.221,0        3.790,0        2.248    1.799.952     343.614,0  mmap64                
+      0,0        1.074.966         10      107.496,0       21.988,0       13.970      462.055     181.522,0  sem_timedwait         
+      0,0        1.019.886          7      145.698,0      116.125,0       99.238      328.860      81.543,0  pthread_create        
+      0,0          462.193         37       12.491,0        4.393,0        1.148       34.244      11.767,0  fgets                 
+      0,0          150.289         60        2.504,0        1.865,0        1.083        6.952       1.478,0  open64                
+      0,0           49.033          1       49.033,0       49.033,0       49.033       49.033           0,0  pthread_cond_wait     
+      0,0           46.188         22        2.099,0        1.302,0        1.002        6.222       1.484,0  fclose                
+      0,0           23.727          7        3.389,0        4.030,0        1.078        4.733       1.459,0  open                  
+      0,0           22.853          8        2.856,0        2.247,0        1.251        7.407       2.133,0  close                 
+      0,0           21.499          2       10.749,0       10.749,0        5.825       15.674       6.964,0  fread                 
+      0,0           16.487          4        4.121,0        3.516,0        2.508        6.946       2.054,0  pipe2                 
+      0,0           15.781          3        5.260,0        5.802,0        3.821        6.158       1.259,0  socket                
+      0,0           14.277          2        7.138,0        7.138,0        6.732        7.545         574,0  connect               
+      0,0           13.872          7        1.981,0        1.483,0        1.091        4.329       1.159,0  read                  
+      0,0           13.301          5        2.660,0        2.381,0        1.518        3.962       1.075,0  munmap                
+      0,0           11.749          6        1.958,0        2.059,0        1.178        2.319         399,0  write                 
+      0,0            9.111          1        9.111,0        9.111,0        9.111        9.111           0,0  fflush                
+      0,0            1.479          1        1.479,0        1.479,0        1.479        1.479           0,0  fwrite                
+      0,0            1.167          1        1.167,0        1.167,0        1.167        1.167           0,0  pthread_cond_broadcast
+      0,0            1.099          1        1.099,0        1.099,0        1.099        1.099           0,0  bind                  
+      0,0            1.038          1        1.038,0        1.038,0        1.038        1.038           0,0  fcntl                 
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)      Med (ns)     Min (ns)    Max (ns)   StdDev (ns)          Name        
+ --------  ---------------  ---------  ------------  ------------  ----------  ----------  -----------  --------------------
+     54,0    1.089.198.763    159.568       6.825,0       6.518,0       5.083  13.035.303     32.650,0  cuMemcpyDtoHAsync_v2
+     23,0      466.251.079    342.162       1.362,0         437,0         339     368.427      1.778,0  cuStreamSynchronize 
+     13,0      273.804.234     79.784       3.431,0       2.989,0       2.460     918.615      3.459,0  cuLaunchKernel      
+      7,0      154.424.962     23.102       6.684,0       3.649,0       2.265     447.606     19.161,0  cuMemcpyHtoDAsync_v2
+      0,0       17.101.682          1  17.101.682,0  17.101.682,0  17.101.682  17.101.682          0,0  cuMemHostAlloc      
+      0,0        4.998.550          2   2.499.275,0   2.499.275,0     243.287   4.755.263  3.190.448,0  cuMemFreeHost       
+      0,0          653.309          1     653.309,0     653.309,0     653.309     653.309          0,0  cuMemAllocHost_v2   
+      0,0          484.722          1     484.722,0     484.722,0     484.722     484.722          0,0  cuModuleLoadDataEx  
+      0,0          386.667         41       9.430,0       2.024,0       1.457      98.868     21.510,0  cuMemAlloc_v2       
+      0,0          272.089         41       6.636,0       2.137,0       1.347      60.330     13.235,0  cuMemFree_v2        
+      0,0            6.319          3       2.106,0         428,0         298       5.593      3.020,0  cuCtxSetCurrent     
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                 Name                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  -----------------------------------
+    100,0      185.616.095     79.784   2.326,0   2.032,0     1.664     3.649        731,0  training_training_c_forward_prop_78
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)   Count   Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -------  --------  --------  --------  --------  -----------  ----------------------------
+     53,0       54.817.962  159.568     343,0     352,0       288     1.024         22,0  [CUDA memcpy Device-to-Host]
+     46,0       46.990.347   23.102   2.034,0     416,0       256   268.674     11.421,0  [CUDA memcpy Host-to-Device]
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)   Count   Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -------  --------  --------  --------  --------  -----------  ----------------------------
+ 1072,743     23.102  0,046     0,004     0,000     2,048     0,265        [CUDA memcpy Host-to-Device]
+ 136,431     159.568  0,001     0,001     0,000     0,002     0,001        [CUDA memcpy Device-to-Host]
+
+Generated:
+	/home/alumnos/capmc/capmc-23/MatCad2026/Codi-base-25-26/OpenACC/report.nsys-rep
+	/home/alumnos/capmc/capmc-23/MatCad2026/Codi-base-25-26/OpenACC/report.sqlite

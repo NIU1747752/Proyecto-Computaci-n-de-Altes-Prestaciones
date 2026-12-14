@@ -1,0 +1,15 @@
+#!/bin/bash
+#
+#SBATCH --job-name=GPU
+#SBATCH -N 1 # number of nodes
+#SBATCH --partition=cuda-ext.q
+#SBATCH --gres=gpu:GeForceRTX5070:1
+#SBATCH --output=slurm.out
+
+set -e
+module load cuda
+module load nvhpc
+
+nvc -acc=gpu -O2 -Minfo=accel main.c common/common.c configuration/config.c layer/layer.c randomizer/randomizer.c initialize/initialize.c training/training.c -o exec -lm
+
+nsys profile --stats=true --force-overwrite true -o report ./exec configuration/configfile.txt

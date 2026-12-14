@@ -28,6 +28,8 @@
 void feed_input(int i) {
     for (int j = 0; j < num_neurons[0]; j++)
         lay[0].actv[j] = input[i][j];
+
+    //#pragma acc update device(lay.actv[0:num_neurons])
 }
 
 /**
@@ -41,9 +43,11 @@ void feed_input(int i) {
 void init_deltas() {
     for (int i = 0; i < num_layers - 1; i++) {
         
+        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers])
         for (int j = 0; j < num_neurons[i]; j++) 
             lay[i].dbias[j] = 0.0;
  
+        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers])
         for (int j = 0; j < num_neurons[i + 1] * num_neurons[i]; j++) 
             lay[i].dw[j] = 0.0;
     }
@@ -73,6 +77,7 @@ void forward_prop() {
         if (debug == 1) printf("Valors activació capa %d \n", i);
         int j,k;
         
+        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers])
         for (int j = 0; j < num_neurons[i]; j++) {
             lay[i].z[j] = lay[i].bias[j];
            
@@ -106,7 +111,6 @@ void forward_prop() {
 */
 float compute_loss(int i) {
     double tmpcost = 0, p;
-
 
     for (int j = 0; j < num_neurons[num_layers - 1]; j++) {
         p = lay[num_layers - 1].actv[j];
@@ -209,6 +213,7 @@ void update_weights(void) {
                 lay[i].out_weights[j * num_neurons[i] + k] =
                     (lay[i].out_weights[j * num_neurons[i] + k]) -
                     (alpha * lay[i].dw[j * num_neurons[i] + k]);
+
         for (int j = 0; j < num_neurons[i]; j++)  // Update Bias
             lay[i].bias[j] = lay[i].bias[j] - (alpha * lay[i].dbias[j]);
     }

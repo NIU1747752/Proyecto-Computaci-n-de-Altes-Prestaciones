@@ -1,0 +1,159 @@
+ERROR: Unable to locate a modulefile for 'nvidia-hpc-sdk'
+main.c:
+freeInput:
+     31, Loop not vectorized/parallelized: contains call
+printRecognized:
+     40, Loop not fused: complex flow graph
+         Loop not vectorized: unknown
+     50, Loop not vectorized/parallelized: contains call
+train_neural_net:
+     83, Generated vector simd code for the loop
+     90, Loop not vectorized/parallelized: contains call
+    100, Loop not vectorized/parallelized: contains call
+    114, freeInput inlined, size=5 (inline) file main.c (30)
+          31, Loop not vectorized/parallelized: contains call
+test_nn:
+    130, Loop not fused: function call before adjacent loop
+         Loop not vectorized: data dependency
+         Loop unrolled 4 times
+    134, printRecognized inlined, size=17 (inline) file main.c (37)
+          40, Loop not fused: complex flow graph
+              Loop not vectorized: unknown
+          50, Loop not vectorized/parallelized: contains call
+    138, freeInput inlined, size=5 (inline) file main.c (30)
+          31, Loop not vectorized/parallelized: contains call
+main:
+    165, Generating enter data copyin(num_neurons[:num_layers],lay[:num_layers])
+         Loop not vectorized/parallelized: contains call
+    172, Generating enter data copyin(lay->dz[:num_neurons->],lay->actv[:num_neurons->],lay->bias[:num_neurons->],lay->dbias[:num_neurons->],lay->dactv[:num_neurons->],lay->z[:num_neurons->])
+    175, Generating enter data copyin(lay->out_weights[:num_neurons->*num_neurons->],lay->dw[:num_neurons->*num_neurons->])
+    182, test_nn inlined, size=46 (inline) file main.c (118)
+         130, Loop not fused: function call before adjacent loop
+              Loop not vectorized: data dependency
+              Loop unrolled 4 times
+         134, printRecognized inlined, size=17 (inline) file main.c (37)
+         134, Loop not fused: complex flow graph
+              Loop not vectorized/parallelized: contains call
+              Loop not vectorized: unknown
+         138, Loop not vectorized/parallelized: contains call
+    184, Loop not vectorized/parallelized: contains call
+    191, Generating exit data delete(lay->dz[:num_neurons->],lay->actv[:num_neurons->],lay->bias[:num_neurons->],lay->dbias[:num_neurons->],lay->dactv[:num_neurons->],lay->z[:num_neurons->])
+    194, Generating exit data delete(lay->dw[:num_neurons->*num_neurons->],lay->out_weights[:num_neurons->*num_neurons->])
+    199, Generating exit data delete(num_neurons[:num_layers],lay[:num_layers])
+common/common.c:
+readImg:
+     37, Loop not vectorized/parallelized: not countable
+loadPatternSet:
+     55, readImg inlined, size=14 (inline) file common/common.c (27)
+          37, Loop not vectorized/parallelized: not countable
+printImg:
+     77, Loop not vectorized/parallelized: contains call
+     83, Loop not vectorized/parallelized: contains call
+elapsedT:
+     94, FMA (fused multiply-add) instruction(s) generated
+configuration/config.c:
+printConfiguration:
+     48, Loop not vectorized/parallelized: contains call
+     57, Loop not vectorized/parallelized: contains call
+readConfiguration:
+     70, checkError inlined, size=6 (inline) file configuration/config.c (36)
+     73, checkError inlined, size=6 (inline) file configuration/config.c (36)
+     76, checkError inlined, size=6 (inline) file configuration/config.c (36)
+     78, Loop not vectorized/parallelized: contains call
+     80, checkError inlined, size=6 (inline) file configuration/config.c (36)
+     86, checkError inlined, size=6 (inline) file configuration/config.c (36)
+     89, checkError inlined, size=6 (inline) file configuration/config.c (36)
+     92, Loop not vectorized/parallelized: contains call
+     98, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    101, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    104, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    107, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    110, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    113, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    116, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    119, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    122, checkError inlined, size=6 (inline) file configuration/config.c (36)
+    125, printConfiguration inlined, size=22 (inline) file configuration/config.c (46)
+          48, Loop not vectorized/parallelized: contains call
+          57, Loop not vectorized/parallelized: contains call
+layer/layer.c:
+randomizer/randomizer.c:
+random_between_two:
+     24, FMA (fused multiply-add) instruction(s) generated
+initialize/initialize.c:
+init:
+     26, create_architecture inlined, size=58 (inline) file initialize/initialize.c (48)
+          51, Loop not vectorized/parallelized: contains structure move
+          56, initialize_weights inlined, size=38 (inline) file initialize/initialize.c (65)
+          56, Loop not vectorized/parallelized: contains call
+dinit:
+     36, Loop not vectorized/parallelized: contains call
+     39, Loop not vectorized/parallelized: contains call
+create_architecture:
+     51, Loop not vectorized/parallelized: contains structure move
+     56, initialize_weights inlined, size=38 (inline) file initialize/initialize.c (65)
+          73, Loop not vectorized/parallelized: contains call
+          88, Loop not vectorized/parallelized: contains call
+initialize_weights:
+     73, Loop not vectorized/parallelized: contains call
+     88, Loop not vectorized/parallelized: contains call
+training/training.c:
+"training/training.c", line 74: warning: variable "j" was declared but never referenced [declared_but_not_referenced]
+          int j,k;
+              ^
+
+Remark: individual warnings can be suppressed with "--diag_suppress <warning-name>"
+
+"training/training.c", line 74: warning: variable "k" was declared but never referenced [declared_but_not_referenced]
+          int j,k;
+                ^
+
+feed_input:
+     29, Loop not vectorized: data dependency
+         Loop unrolled 4 times
+init_deltas:
+     44, Recognized memory zero idiom
+     47, Recognized memory zero idiom
+forward_prop:
+     76, Loop not vectorized/parallelized: contains call
+     79, Loop not fused: complex flow graph
+         Loop not vectorized: data dependency
+         Loop unrolled 4 times
+         FMA (fused multiply-add) instruction(s) generated
+     81, FMA (fused multiply-add) instruction(s) generated
+compute_loss:
+    111, Generated vector simd code for the loop containing reductions
+    116, FMA (fused multiply-add) instruction(s) generated
+back_prop:
+    143, Recognized memory zero idiom
+    146, Loop not fused: different controlling conditions
+         Loop not vectorized: data dependency
+         Loop unrolled 4 times
+    154, Loop not vectorized: data dependency
+         Loop unrolled 4 times
+         FMA (fused multiply-add) instruction(s) generated
+    155, FMA (fused multiply-add) instruction(s) generated
+    157, FMA (fused multiply-add) instruction(s) generated
+    166, Recognized memory zero idiom
+    169, Recognized memory zero idiom
+    174, Invariant if transformation
+         Loop not fused: no successor loop
+         Loop not fused: complex flow graph
+         Loop not vectorized: data dependency
+         FMA (fused multiply-add) instruction(s) generated
+    177, Invariant if transformation
+         Loop not fused: no successor loop
+         Loop not vectorized: data dependency
+         Loop unrolled 4 times
+         FMA (fused multiply-add) instruction(s) generated
+    190, Recognized memory copy idiom
+update_weights:
+    207, Loop not fused: different loop trip count
+    208, Loop not vectorized: data dependency
+         Loop unrolled 4 times
+         FMA (fused multiply-add) instruction(s) generated
+    209, FMA (fused multiply-add) instruction(s) generated
+    212, Loop not vectorized: data dependency
+         Loop unrolled 4 times
+         FMA (fused multiply-add) instruction(s) generated
+    213, FMA (fused multiply-add) instruction(s) generated

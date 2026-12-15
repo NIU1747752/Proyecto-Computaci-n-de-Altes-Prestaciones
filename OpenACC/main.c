@@ -77,7 +77,15 @@ void train_neural_net() {
         printf("Loading Patterns: Error!!\n");
         exit(-1);
     }
+    // Copy patterns to GPU
+    #pragma acc enter data copyin(input[0:num_training_patterns])
+    #pragma acc enter data copyin(desired_outputs[0:num_training_patterns])
 
+    for (int i = 0; i < num_training_patterns; i++) {
+        #pragma acc enter data copyin(input[i][0:num_neurons[0]])
+        #pragma acc enter data copyin(desired_outputs[i][0:num_neurons[num_layers - 1]])
+    }
+    
     int ranpat[num_training_patterns];
 
     for (int p = 0; p < num_training_patterns; p++)
@@ -111,6 +119,14 @@ void train_neural_net() {
         printf("Epoch %d Loss: %f\n", it, loss/num_training_patterns);
         if (debug == 1) getchar();
     }
+    // Free from GPU
+    for (int i = 0; i < num_training_patterns; i++) {
+        #pragma acc exit data delete(desired_outputs[i][0:num_neurons[num_layers - 1]])
+        #pragma acc exit data delete(input[i][0:num_neurons[0]])
+    }
+    #pragma acc exit data delete(input[0:num_training_patterns])
+    #pragma acc exit data delete(desired_outputs[0:num_training_patterns])
+
     freeInput(num_training_patterns, input);
 }
 
@@ -130,6 +146,7 @@ void test_nn() {
         for (int j = 0; j < num_neurons[0]; j++)
             lay[0].actv[j] = rSet[i][j];
 
+        #pragma acc update device(lay[0].actv[0:num_neurons[0]])
         forward_prop();
         printRecognized(i, lay[num_layers - 1]);
     }

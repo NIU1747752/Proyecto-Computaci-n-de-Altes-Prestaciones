@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdio.h>
 
+extern int num_training_patterns;
 
 /**
  * @brief Inicialitza la capa incial de la xarxa (input layer) amb l'entrada
@@ -26,6 +27,7 @@
  * @param i Índex de l'element del conjunt d'entrenament que farem servir.
  **/
 void feed_input(int i) {
+    #pragma acc parallel loop present(lay[0:num_layers], input[0:num_training_patterns]) async
     for (int j = 0; j < num_neurons[0]; j++)
         lay[0].actv[j] = input[i][j];
 
@@ -72,7 +74,7 @@ void init_deltas() {
  *
  */
 void forward_prop() {
-    #pragma acc update device(lay[0].actv[0:num_neurons[0]]) async
+    //#pragma acc update device(lay[0].actv[0:num_neurons[0]]) async
     for (int i = 1; i < num_layers; i++) { 
         #pragma acc parallel loop gang present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i]; j++) {
@@ -147,7 +149,7 @@ void back_prop(int p) {
     for (int k = 0; k < num_neurons[num_layers - 2]; k++)
         lay[num_layers - 2].dactv[k] = 0;
 
-    #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) copyin(target[0:num_neurons[num_layers - 1]]) async
+    #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers], target[0:num_neurons[num_layers - 1]]) async
     for (int j = 0; j < num_neurons[num_layers - 1]; j++) {
         lay[num_layers - 1].dz[j] =
             (lay[num_layers - 1].actv[j] - target[j]) *

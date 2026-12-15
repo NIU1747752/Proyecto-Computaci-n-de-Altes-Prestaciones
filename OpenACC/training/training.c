@@ -42,17 +42,13 @@ void feed_input(int i) {
 void init_deltas() {
     for (int i = 0; i < num_layers - 1; i++) {
         
-        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers])
+        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i]; j++) 
             lay[i].dbias[j] = 0.0;
  
-        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers])
+        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i + 1] * num_neurons[i]; j++) 
             lay[i].dw[j] = 0.0;
-    }
-    for (int i = 0; i < num_layers - 1; i++) {
-        #pragma acc update host(lay[i].dbias[0:num_neurons[i]])
-        #pragma acc update host(lay[i].dw[0:num_neurons[i] * num_neurons[i + 1]])
     }
 }
 
@@ -76,9 +72,9 @@ void init_deltas() {
  *
  */
 void forward_prop() {
-    #pragma acc update device(lay[0].actv[0:num_neurons[0]])
+    #pragma acc update device(lay[0].actv[0:num_neurons[0]]) async
     for (int i = 1; i < num_layers; i++) { 
-        #pragma acc parallel loop gang present(lay[0:num_layers], num_neurons[0:num_layers])
+        #pragma acc parallel loop gang present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i]; j++) {
             float sum = lay[i].bias[j];
             #pragma acc loop vector reduction(+:sum)
@@ -93,10 +89,8 @@ void forward_prop() {
                 lay[i].actv[j] = 1 / (1 + exp(-lay[i].z[j]));
         }
     }
-    for (int i = 1; i < num_layers; i++) {
-        #pragma acc update host(lay[i].z[0:num_neurons[i]])
-        #pragma acc update host(lay[i].actv[0:num_neurons[i]])
-    }
+    #pragma acc update host(lay[num_layers - 1].actv[0:num_neurons[num_layers - 1]]) async
+    #pragma acc wait
 }
 
 
@@ -146,22 +140,29 @@ float compute_loss(int i) {
  *
  */
 void back_prop(int p) {
+    float *target = desired_outputs[p];
+
     // Output Layer
-    for (int k = 0; k < num_neurons[num_layers - 2]; k++) 
+    #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) async
+    for (int k = 0; k < num_neurons[num_layers - 2]; k++)
         lay[num_layers - 2].dactv[k] = 0;
 
+    #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) copyin(target[0:num_neurons[num_layers - 1]]) async
     for (int j = 0; j < num_neurons[num_layers - 1]; j++) {
         lay[num_layers - 1].dz[j] =
-            (lay[num_layers - 1].actv[j] - desired_outputs[p][j]) *
+            (lay[num_layers - 1].actv[j] - target[j]) *
             (lay[num_layers - 1].actv[j]) * (1 - lay[num_layers - 1].actv[j]);
         lay[num_layers - 1].dbias[j] += lay[num_layers - 1].dz[j];
     }
 
+    #pragma acc parallel loop gang present(lay[0:num_layers], num_neurons[0:num_layers]) async
     for (int j = 0; j < num_neurons[num_layers - 1]; j++) {
+        #pragma acc loop vector
         for (int k = 0; k < num_neurons[num_layers - 2]; k++) {
             lay[num_layers - 2].dw[j * num_neurons[num_layers - 2] + k] +=
                 (lay[num_layers - 1].dz[j] * lay[num_layers - 2].actv[k]);
-            lay[num_layers - 2].dactv[k] +=          
+            #pragma acc atomic update
+            lay[num_layers - 2].dactv[k] +=
                 lay[num_layers - 2].out_weights[j * num_neurons[num_layers - 2] + k] *
                 lay[num_layers - 1].dz[j];
         }
@@ -169,34 +170,28 @@ void back_prop(int p) {
 
     // Hidden Layers
     for (int i = num_layers - 2; i > 0; i--) {
-        if ( i > 1 )
+        if (i > 1) {
+            #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) async
             for (int k = 0; k < num_neurons[i - 1]; k++)
                 lay[i - 1].dactv[k] = 0;
-        float dactv_2[num_neurons[i-1]];
-        for (int k=0;k<num_neurons[i-1];k++){
-            dactv_2[k]=0;
         }
-        //float *dactv = lay[i-1].dactv;
 
+        #pragma acc parallel loop gang present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i]; j++) {
             lay[i].dz[j] = (lay[i].z[j] >= 0) ? lay[i].dactv[j] : 0;
 
+            #pragma acc loop vector
             for (int k = 0; k < num_neurons[i - 1]; k++) {
                 lay[i - 1].dw[j * num_neurons[i - 1] + k] +=
                     lay[i].dz[j] * lay[i - 1].actv[k];
 
-                if (i > 1)
-            
-                    dactv_2[k] +=
-                        lay[i - 1].out_weights[j * num_neurons[i - 1] + k] *
-                        lay[i].dz[j];
+                if (i > 1) {
+                    #pragma acc atomic update
+                    lay[i - 1].dactv[k] +=
+                        lay[i - 1].out_weights[j * num_neurons[i - 1] + k] * lay[i].dz[j];
+                }
             }
             lay[i].dbias[j] += lay[i].dz[j];
-        }
-        if(i>1){
-            for (int k=0; k<num_neurons[i-1];k++){
-                lay[i-1].dactv[k]=dactv_2[k];
-            }
         }
     }
 }
@@ -209,19 +204,17 @@ void back_prop(int p) {
  * @see back_prop
  */
 void update_weights(void) {
-    for (int i = 0; i < num_layers - 1; i++) {
     
+    for (int i = 0; i < num_layers - 1; i++) {
+        #pragma acc parallel loop collapse(2) present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i + 1]; j++)
             for (int k = 0; k < num_neurons[i]; k++)  // Update Weights
                 lay[i].out_weights[j * num_neurons[i] + k] =
                     (lay[i].out_weights[j * num_neurons[i] + k]) -
                     (alpha * lay[i].dw[j * num_neurons[i] + k]);
-
+        #pragma acc parallel loop present(lay[0:num_layers], num_neurons[0:num_layers]) async
         for (int j = 0; j < num_neurons[i]; j++)  // Update Bias
             lay[i].bias[j] = lay[i].bias[j] - (alpha * lay[i].dbias[j]);
     }
-    for (int i = 0; i < num_layers - 1; i++) {
-        #pragma acc update device(lay[i].out_weights[0:num_neurons[i] * num_neurons[i + 1]])
-        #pragma acc update device(lay[i].bias[0:num_neurons[i]])
-    }
+
 }
